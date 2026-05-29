@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interval Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: background 0.3s;
+      background: #f4f4f4;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 260px;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 80px;
+      padding: 5px;
+      margin: 5px;
+    }
+
+    .display {
+      font-size: 2em;
+      margin: 15px 0;
+    }
+
+    .status {
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    button {
+      padding: 8px 12px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .start { background: #4CAF50; color: white; }
+    .pause { background: #ff9800; color: white; }
+    .reset { background: #f44336; color: white; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Interval Timer</h2>
+
+  <div>
+    <label>Workout (s):</label><br>
+    <input type="number" id="workTime" value="30">
+  </div>
+
+  <div>
+    <label>Rest (s):</label><br>
+    <input type="number" id="restTime" value="15">
+  </div>
+
+  <div>
+    <label>Intervals:</label><br>
+    <input type="number" id="intervals" value="5">
+  </div>
+
+  <div class="status" id="status">Ready</div>
+  <div class="display" id="time">0</div>
+
+  <button class="start" onclick="startTimer()">Start</button>
+  <button class="pause" onclick="pauseTimer()">Pause</button>
+  <button class="reset" onclick="resetTimer()">Reset</button>
+</div>
+
+<script>
+  let timer;
+  let currentTime = 0;
+  let isRunning = false;
+
+  let workTime, restTime, intervals;
+  let currentInterval = 1;
+  let isWorkPhase = true;
+
+  function startTimer() {
+    if (!isRunning) {
+      if (currentTime === 0) {
+        workTime = parseInt(document.getElementById("workTime").value);
+        restTime = parseInt(document.getElementById("restTime").value);
+        intervals = parseInt(document.getElementById("intervals").value);
+
+        currentInterval = 1;
+        isWorkPhase = true;
+        currentTime = workTime;
+        updateDisplay();
+      }
+
+      isRunning = true;
+      timer = setInterval(tick, 1000);
+    }
+  }
+
+  function pauseTimer() {
+    isRunning = false;
+    clearInterval(timer);
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    currentTime = 0;
+    currentInterval = 1;
+    isWorkPhase = true;
+    document.getElementById("time").textContent = "0";
+    document.getElementById("status").textContent = "Ready";
+    document.body.style.background = "#f4f4f4";
+  }
+
+  function tick() {
+    if (currentTime > 0) {
+      currentTime--;
+      updateDisplay();
+    } else {
+      if (isWorkPhase) {
+        isWorkPhase = false;
+        currentTime = restTime;
+      } else {
+        currentInterval++;
+        if (currentInterval > intervals) {
+          resetTimer();
+          document.getElementById("status").textContent = "Done!";
+          return;
+        }
+        isWorkPhase = true;
+        currentTime = workTime;
+      }
+      updateDisplay();
+    }
+  }
+
+  function updateDisplay() {
+    document.getElementById("time").textContent = currentTime;
+    document.getElementById("status").textContent =
+      (isWorkPhase ? "Workout" : "Rest") +
+      " (Interval " + currentInterval + "/" + intervals + ")";
+
+    // ✅ Change background color
+    if (isWorkPhase) {
+      document.body.style.background = "#4CAF50"; // green
+    } else {
+      document.body.style.background = "#FFD54F"; // yellow
+    }
+  }
+</script>
+
+</body>
+</html>
